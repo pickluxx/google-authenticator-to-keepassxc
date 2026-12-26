@@ -1,0 +1,1 @@
+NSCameraUsageDescription = "Reads the export QR codes from Google Authenticator. Images are not stored.";

@@ -14,12 +14,12 @@ cat > "$WORK/$APP/Contents/Info.plist" <<'P'
 <key>CFBundleName</key><string>TOTP-Import</string>
 <key>CFBundleExecutable</key><string>TOTP-Import</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2</string>
-<key>CFBundleVersion</key><string>3</string>
-<key>CFBundleDevelopmentRegion</key><string>de</string>
+<key>CFBundleShortVersionString</key><string>1.3</string>
+<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSCameraUsageDescription</key><string>Zum Lesen der Export-QR-Codes aus Google Authenticator. Bilder werden nicht gespeichert.</string>
+<key>NSCameraUsageDescription</key><string>Reads the export QR codes from Google Authenticator. Images are not stored.</string>
 </dict></plist>
 P
 # Hardened Runtime (--options runtime) verhindert, dass andere Programme Code in die App einschleusen.
@@ -38,6 +38,7 @@ for ARCH in arm64 x86_64; do
     -o "$WORK/bin-$ARCH" Sources/*.swift
 done
 lipo -create "$WORK/bin-arm64" "$WORK/bin-x86_64" -output "$WORK/$APP/Contents/MacOS/TOTP-Import"
+cp -R Resources "$WORK/$APP/Contents/Resources"
 codesign --force --options runtime --sign - --entitlements "$WORK/entitlements.plist" "$WORK/$APP"
 rm -rf "$APP"
 ditto "$WORK/$APP" "$APP"

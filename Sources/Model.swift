@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-func konten(_ n: Int) -> String { n == 1 ? "1 Konto" : "\(n) Konten" }
+func konten(_ n: Int) -> String { n == 1 ? String(localized: "1 Konto") : String(localized: "\(n) Konten") }
 
 final class Model: ObservableObject {
     @Published var accounts: [OTPAccount] = []
@@ -42,7 +42,7 @@ final class Model: ObservableObject {
     var missing: String { (0..<batchSize).filter { !readIndexes.contains($0) }.map { "\($0 + 1)" }.joined(separator: ", ") }
     var exportable: [OTPAccount] { accounts.filter { selected.contains($0.id) && $0.unsupportedReason == nil } }
 
-    func show(_ text: String, error: Bool = false) { message = text; isError = error }
+    func show(_ key: String.LocalizationValue, error: Bool = false) { message = String(localized: key); isError = error }
 
     func add(_ uri: String, fromCamera: Bool = false) {
         if seen.contains(uri) {
@@ -67,7 +67,10 @@ final class Model: ObservableObject {
             NSSound(named: "Glass")?.play()
             show("QR-Code \(batch.index + 1) von \(batch.size) gelesen, \(konten(batch.accounts.count)).")
         } catch {
-            if uri != lastInvalid || !fromCamera { show(error.localizedDescription, error: true) }
+            if uri != lastInvalid || !fromCamera {
+                message = error.localizedDescription
+                isError = true
+            }
             lastInvalid = uri
         }
     }

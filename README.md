@@ -1,65 +1,69 @@
 # TOTP-Import
 
-Liest die Export-QR-Codes aus Google Authenticator und speichert die Konten als verschlüsselte KeePass-Datenbank (`.kdbx`) für KeePassXC oder KeePass 2.x.
+**English** | [Deutsch](README.de.md)
 
-Die App läuft in der macOS-Sandbox ohne Netzwerkrecht, sie kann also nichts versenden.
+Reads the export QR codes from Google Authenticator and saves the accounts as an encrypted KeePass database (`.kdbx`) for KeePassXC or KeePass 2.x.
+
+The interface is available in English, German, French, Spanish and Italian. It follows your system language and falls back to English.
+
+The app runs in the macOS sandbox without network permission, so it cannot send anything.
 
 ## Installation
 
-Benötigt macOS 14 oder neuer, Apple Silicon oder Intel (auf Intel bisher nicht getestet).
+Requires macOS 14 or later, Apple silicon or Intel (not yet tested on Intel).
 
-1. Unter [Releases](https://github.com/pickluxx/google-authenticator-to-keepassxc/releases/latest) die Datei `TOTP-Import-1.2.zip` laden und entpacken.
-2. `TOTP-Import.app` in den Ordner „Programme“ ziehen und öffnen.
-3. macOS blockiert den ersten Start, weil die App nicht von Apple beglaubigt ist. Die Meldung schließen, **nicht** in den Papierkorb legen.
-4. Systemeinstellungen → Datenschutz & Sicherheit öffnen, nach unten scrollen und bei TOTP-Import auf „Dennoch öffnen“ klicken. Das ist nur einmal nötig.
+1. Download `TOTP-Import-1.3.zip` from [Releases](https://github.com/pickluxx/google-authenticator-to-keepassxc/releases/latest) and unzip it.
+2. Drag `TOTP-Import.app` into the Applications folder and open it.
+3. macOS blocks the first launch because the app is not notarized by Apple. Close the message. Do **not** move the app to the Trash.
+4. Open System Settings → Privacy & Security, scroll down and click “Open Anyway” next to TOTP-Import. You only need to do this once.
 
-Gib nur Apps frei, denen du vertraust. Der Quellcode liegt hier offen, und du kannst die App auch [selbst bauen](#selbst-bauen).
+Only allow apps you trust. The source code is available here, and you can also [build the app yourself](#build-it-yourself).
 
-### Download prüfen (optional)
+### Verify the download (optional)
 
-Beide Dateien des Releases in denselben Ordner laden und dort im Terminal ausführen:
+Download both files of the release into the same folder and run this there in Terminal:
 
 ```bash
-shasum -a 256 -c TOTP-Import-1.2.zip.sha256
+shasum -a 256 -c TOTP-Import-1.3.zip.sha256
 ```
 
-Die Prüfsumme zeigt, ob der Download vollständig angekommen ist. Sie liegt an derselben Stelle wie die App und beweist deshalb nicht, von wem sie stammt. Wer sichergehen will, prüft den Quellcode und [baut die App selbst](#selbst-bauen). Ausgabe bei Erfolg: `TOTP-Import-1.2.zip: OK`. Hat der Browser die ZIP-Datei automatisch entpackt, fehlt sie für die Prüfung.
+The checksum shows whether the download arrived intact. It is stored in the same place as the app, so it does not prove who created it. To be certain, review the source code and [build the app yourself](#build-it-yourself). Output on success: `TOTP-Import-1.3.zip: OK`. If your browser unzipped the file automatically, the ZIP needed for this check is missing.
 
-## Benutzung
+## Usage
 
-1. Google Authenticator: Menü → Konten übertragen → Konten exportieren.
-2. `TOTP-Import.app` öffnen, „Kamera starten“ und die QR-Codes nacheinander in die Kamera halten. Alternativ Bilder der QR-Codes in das Feld ziehen.
-3. Die angezeigten Codes mit dem Handy vergleichen.
-4. „Für KeePass speichern …“, das eigene Programm wählen und ein Passwort für die Übergabedatei festlegen.
-5. **Vorher eine Sicherungskopie der eigenen Datenbank anlegen.** Dann die Datei übernehmen:
-   - **KeePassXC:** Die eigene Datenbank öffnen, im Menü „Datenbank“ das Zusammenführen aus einer Datenbank wählen (englisch: Database → Merge From Database) und die Übergabedatei angeben.
-   - **KeePass 2.x (ab 2.47):** Die eigene Datenbank öffnen, File → Import, Format „KeePass KDBX (2.x)“ wählen und die Übergabedatei angeben. Codes liefert der Platzhalter `{TIMEOTP}`. Dieses Format ist noch nicht mit KeePass selbst getestet.
+1. Google Authenticator: Menu → Transfer accounts → Export accounts.
+2. Open `TOTP-Import.app`, click “Start camera” and show the QR codes to the camera one after the other. Alternatively, drag images of the QR codes into the box.
+3. Compare the displayed codes with your phone.
+4. Click “Save for KeePass…”, choose your app and set a password for the transfer file.
+5. **Back up your own database first.** Then import the file:
+   - **KeePassXC:** Open your database, choose Database → Merge From Database and select the transfer file.
+   - **KeePass 2.x (2.47 or later):** Open your database, choose File → Import, select the format “KeePass KDBX (2.x)” and then the transfer file. The `{TIMEOTP}` placeholder generates the codes. This format has not yet been tested with KeePass itself.
 
-Die Konten liegen danach in der Gruppe „Google Authenticator“. Nur einmal übernehmen, sonst entstehen doppelte Einträge.
+The accounts are then in the group “Google Authenticator”. Import the file only once, otherwise you get duplicate entries.
 
-**TOTP in einen vorhandenen Eintrag übernehmen:** In TOTP-Import auf das Schlüsselsymbol klicken und das Secret in KeePassXC beim Eintrag unter „TOTP einrichten“ einfügen. Bei 8 Stellen oder SHA256/SHA512 dort auch die Einstellungen anpassen.
+**Adding a TOTP to an existing entry:** Click the key icon in TOTP-Import and paste the secret into the entry's TOTP setup in KeePassXC. For 8 digits or SHA256/SHA512, adjust the settings there as well.
 
-## Schutz in der App
+## Protection in the app
 
-- Kopierte Secrets bleiben auf diesem Mac und werden nach 30 Sekunden oder beim Beenden aus der Zwischenablage gelöscht.
-- Nach 5 Minuten ohne Nutzung entfernt die App alle eingelesenen Konten.
-- Vorhandene Dateien überschreibt sie nie.
-- Geschweifte Klammern in Kontonamen werden durch runde ersetzt, damit KeePass sie nicht als Platzhalter ausführt.
+- Copied secrets stay on this Mac and are removed from the clipboard after 30 seconds or when you quit.
+- After 5 minutes of inactivity, the app removes all scanned accounts.
+- It never overwrites existing files.
+- Curly braces in account names are replaced with round ones so that KeePass does not run them as placeholders.
 
-Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
+Please report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-## Danach aufräumen
+## Clean up afterwards
 
-- Übergabedatei und Bilder der QR-Codes löschen, auch aus dem Papierkorb. Wer die Bilder hat, kann deine Codes erzeugen.
-- Google Authenticator erst leeren, wenn die Codes in KeePassXC stimmen.
+- Delete the transfer file and any images of the QR codes, including from the Trash. Anyone who has the images can generate your codes.
+- Only clear Google Authenticator once the codes in KeePassXC are correct.
 
-## Grenzen
+## Limitations
 
-Zählerbasierte Konten (HOTP) und MD5 werden nicht unterstützt. Die App zeigt sie an, exportiert sie aber nicht.
+Counter-based accounts (HOTP) and MD5 are not supported. The app shows them but does not export them.
 
-## Selbst bauen
+## Build it yourself
 
-Benötigt nur die Xcode Command Line Tools (`xcode-select --install`). Im Projektordner ausführen:
+Requires only the Xcode Command Line Tools (`xcode-select --install`). Run this in the project folder:
 
 ```bash
 ./build.sh
@@ -71,8 +75,12 @@ Benötigt nur die Xcode Command Line Tools (`xcode-select --install`). Im Projek
 python3 Tests/test.py
 ```
 
-Der Test nutzt erfundene Konten und entschlüsselt die erzeugte Datei unabhängig vom Swift-Code. Das Zusammenführen wurde von Hand mit KeePassXC 2.7.12 unter macOS 27.2.1 (Apple Silicon) geprüft, automatisiert getestet ist es nicht.
+The test checks that all translations are complete, uses made-up accounts and decrypts the generated file independently of the Swift code. Merging was checked by hand with KeePassXC 2.7.12 on macOS 27.2.1 (Apple silicon); it is not covered by automated tests.
 
-## Lizenz
+## Translations
 
-[MIT](LICENSE). Dieses Projekt steht in keiner Verbindung zu Google oder KeePassXC.
+The texts are in `Resources/<language>.lproj/Localizable.strings`. The keys are the German texts from the source code. Corrections are welcome, especially for French, Spanish and Italian, which have not yet been reviewed by native speakers.
+
+## License
+
+[MIT](LICENSE). This project is not affiliated with Google or KeePassXC.

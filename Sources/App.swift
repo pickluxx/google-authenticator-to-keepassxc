@@ -87,7 +87,7 @@ struct ContentView: View {
     private var list: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(model.batchSize == 0 ? "Noch keine Konten" : konten(model.accounts.count)).font(.headline)
+                Text(model.batchSize == 0 ? String(localized: "Noch keine Konten") : konten(model.accounts.count)).font(.headline)
                 if model.batchSize > 0 && !model.isComplete {
                     Text("QR-Code \(model.missing) von \(model.batchSize) fehlt noch").foregroundStyle(.orange)
                 }
@@ -168,7 +168,7 @@ final class ExportForm: ObservableObject {
 
 struct ExportSheet: View {
     let accounts: [OTPAccount]
-    let done: (String) -> Void
+    let done: (String.LocalizationValue) -> Void
     @Environment(\.dismiss) private var dismiss
     @StateObject private var form = ExportForm()
 
@@ -177,10 +177,10 @@ struct ExportSheet: View {
             Text("Verschlüsselte Datei erstellen").font(.title3.bold())
             Text("Wähle dein Programm und lege ein Passwort für die Übergabedatei fest. Das Programm fragt beim Übernehmen danach.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Picker("Programm", selection: $form.format) { ForEach(TargetFormat.allCases) { Text($0.rawValue).tag($0) } }
+            Picker("Programm", selection: $form.format) { ForEach(TargetFormat.allCases) { Text($0.label).tag($0) } }
             SecureField("Passwort (mindestens 10 Zeichen)", text: $form.password)
             SecureField("Passwort wiederholen", text: $form.repeated)
-            if let text = form.problem ?? (!form.repeated.isEmpty && form.password != form.repeated ? "Die Passwörter stimmen nicht überein." : nil) {
+            if let text = form.problem ?? (!form.repeated.isEmpty && form.password != form.repeated ? String(localized: "Die Passwörter stimmen nicht überein.") : nil) {
                 Text(text).foregroundStyle(.red)
             }
             HStack {
@@ -203,7 +203,7 @@ struct ExportSheet: View {
             done("\(konten(accounts.count)) gespeichert. Übernimm die Datei jetzt in \(form.format.appName) in deine Datenbank.")
             dismiss()
         } catch {
-            form.problem = "Speichern fehlgeschlagen: \(error.localizedDescription)"
+            form.problem = String(localized: "Speichern fehlgeschlagen: \(error.localizedDescription)")
         }
     }
 }

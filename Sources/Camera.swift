@@ -17,14 +17,14 @@ final class Camera: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
         AVCaptureDevice.requestAccess(for: .video) { granted in
             DispatchQueue.main.async {
                 guard granted else {
-                    self.problem = "Kein Kamerazugriff. Erlaube ihn unter Systemeinstellungen → Datenschutz & Sicherheit → Kamera."
+                    self.problem = String(localized: "Kein Kamerazugriff. Erlaube ihn unter Systemeinstellungen → Datenschutz & Sicherheit → Kamera.")
                     return
                 }
                 self.devices = AVCaptureDevice.DiscoverySession(
                     deviceTypes: [.builtInWideAngleCamera, .external, .continuityCamera], mediaType: .video, position: .unspecified).devices
                 guard let device = self.devices.first(where: { $0.uniqueID == self.selectedID })
                         ?? AVCaptureDevice.default(for: .video) ?? self.devices.first else {
-                    self.problem = "Keine Kamera gefunden. Nutze stattdessen Bilder der QR-Codes."
+                    self.problem = String(localized: "Keine Kamera gefunden. Nutze stattdessen Bilder der QR-Codes.")
                     return
                 }
                 self.selectedID = device.uniqueID
@@ -66,7 +66,7 @@ final class Camera: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
             } else {
                 DispatchQueue.main.async {
                     self.isRunning = false
-                    self.problem = "Die Kamera lässt sich nicht öffnen."
+                    self.problem = String(localized: "Die Kamera lässt sich nicht öffnen.")
                 }
             }
         }

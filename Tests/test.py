@@ -1,5 +1,5 @@
 """Ende-zu-Ende-Test mit erfundenen Konten. Entschlüsselt die KDBX-Datei unabhängig vom Swift-Code mit openssl."""
-import base64, hashlib, hmac, os, struct, subprocess, sys, tempfile
+import base64, glob, hashlib, hmac, json, os, re, shutil, struct, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 from urllib.parse import quote, urlsplit, parse_qs, unquote
 
@@ -25,6 +25,22 @@ uris = []
 for i, group in enumerate((A, B)):
     payload = b"".join(acc(*a) for a in group) + num(2, 1) + num(3, 2) + num(4, i) + num(5, 123456789)
     uris.append("otpauth-migration://offline?data=" + quote(base64.b64encode(payload).decode(), safe=""))
+
+# --- Übersetzungen: jeder Text im Code muss in jeder Sprache vorhanden sein, mit denselben Platzhaltern ---
+loc = os.path.join(tmp, "loc"); shutil.rmtree(loc, ignore_errors=True); os.makedirs(loc)
+swift = sorted(glob.glob(os.path.join(here, "../Sources/*.swift")))
+subprocess.run(["swiftc", "-swift-version", "5", "-parse-as-library", "-c", "-emit-localized-strings", "-emit-localized-strings-path", loc, *swift], check=True, cwd=loc)
+used = {e["key"] for f in glob.glob(loc + "/*.stringsdata") for t in json.load(open(f))["tables"].values() for e in t} - {"TOTP-Import"}
+assert len(used) > 40
+for lang in ("de", "en", "fr", "es", "it"):
+    path = os.path.join(here, "../Resources", lang + ".lproj/")
+    table = json.loads(subprocess.run(["plutil", "-convert", "json", "-o", "-", path + "Localizable.strings"], check=True, stdout=subprocess.PIPE).stdout)
+    assert set(table) == used, (lang, "fehlt:", used - set(table), "überflüssig:", set(table) - used)
+    for k, v in table.items():
+        assert v and re.findall("%(?:@|lld)", k) == re.findall("%(?:@|lld)", v), (lang, k)
+        assert lang != "de" or k == v
+    subprocess.run(["plutil", "-lint", "-s", path + "InfoPlist.strings"], check=True)
+print("OK: %d Texte in 5 Sprachen vollständig" % len(used))
 
 exe, db = os.path.join(tmp, "test"), os.path.join(tmp, "test.kdbx")
 src = [os.path.join(here, "../Sources", f) for f in ("Migration.swift", "KDBX.swift", "QR.swift", "Model.swift")]

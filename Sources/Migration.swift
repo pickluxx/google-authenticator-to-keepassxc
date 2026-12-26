@@ -3,7 +3,8 @@ import Foundation
 
 struct ImportError: LocalizedError {
     let message: String
-    init(_ message: String) { self.message = message }
+    init(_ key: String.LocalizationValue) { message = String(localized: key) }
+    init(verbatim message: String) { self.message = message }
     var errorDescription: String? { message }
 }
 
@@ -20,13 +21,13 @@ struct OTPAccount: Identifiable {
 
     static let period = 30  // Google Authenticator kennt nur 30 Sekunden
 
-    var title: String { !issuer.isEmpty ? issuer : (!username.isEmpty ? username : "Ohne Namen") }
+    var title: String { !issuer.isEmpty ? issuer : (!username.isEmpty ? username : String(localized: "Ohne Namen")) }
 
     /// Grund, warum der Eintrag nicht exportiert werden kann, sonst nil.
     var unsupportedReason: String? {
-        if !isTOTP { return "Zählerbasiert (HOTP); wird nicht unterstützt" }
-        if algorithm == .md5 { return "MD5; wird nicht unterstützt" }
-        if secret.isEmpty { return "Kein Secret enthalten" }
+        if !isTOTP { return String(localized: "Zählerbasiert (HOTP); wird nicht unterstützt") }
+        if algorithm == .md5 { return String(localized: "MD5; wird nicht unterstützt") }
+        if secret.isEmpty { return String(localized: "Kein Secret enthalten") }
         return nil
     }
 

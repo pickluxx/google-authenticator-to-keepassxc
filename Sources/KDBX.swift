@@ -3,11 +3,13 @@ import CryptoKit
 import Foundation
 
 /// KDBX ist einheitlich, die TOTP-Felder darin sind es nicht.
-enum TargetFormat: String, CaseIterable, Identifiable {
-    case keePassXC = "KeePassXC und kompatible"
-    case keePass2 = "KeePass 2.x (ab 2.47)"
+enum TargetFormat: CaseIterable, Identifiable {
+    case keePassXC, keePass2
 
     var id: Self { self }
+    var label: String {
+        self == .keePassXC ? String(localized: "KeePassXC und kompatible") : String(localized: "KeePass 2.x (ab 2.47)")
+    }
     var appName: String { self == .keePassXC ? "KeePassXC" : "KeePass" }
 
     /// Zusätzliche Felder eines Eintrags; isSecret kennzeichnet geschützte Werte.
@@ -221,7 +223,7 @@ extension Data {
             if errno == EEXIST {
                 throw ImportError("„\(url.lastPathComponent)“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht.")
             }
-            throw ImportError(String(cString: strerror(errno)))
+            throw ImportError(verbatim: String(cString: strerror(errno)))
         }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         do {
