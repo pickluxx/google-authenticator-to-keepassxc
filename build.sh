@@ -12,10 +12,11 @@ cat > "$WORK/$APP/Contents/Info.plist" <<'P'
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>local.totp-import</string>
 <key>CFBundleName</key><string>TOTP-Import</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleExecutable</key><string>TOTP-Import</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.4</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>1.5</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>TOTP-Import</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24446E"/>
+      <stop offset="1" stop-color="#12243D"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#g)"/>
+  <g fill="#FFC24B">
+    <rect x="220.8" y="356" width="312" height="312" rx="67.6" fill="none" stroke="#FFC24B" stroke-width="52"/>
+    <rect x="298.8" y="434" width="156" height="156" rx="31.2"/>
+    <path d="M532.8 465.2H811a18.2 18.2 0 0 1 18.2 18.2V655a18.2 18.2 0 0 1 -18.2 18.2H764.2a18.2 18.2 0 0 1 -18.2 -18.2V558.8H688.8V613.4a18.2 18.2 0 0 1 -18.2 18.2H623.8a18.2 18.2 0 0 1 -18.2 -18.2V558.8H532.8Z"/>
+  </g>
+</svg>
