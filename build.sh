@@ -1,5 +1,5 @@
 #!/bin/bash
-# Baut "TOTP-Import.app". Benötigt nur die Xcode Command Line Tools.
+# Baut "TOTP-Import.app" für Apple Silicon und Intel. Benötigt nur die Xcode Command Line Tools.
 set -euo pipefail
 cd "$(dirname "$0")"
 APP="TOTP-Import.app"
@@ -32,8 +32,11 @@ cat > "$WORK/entitlements.plist" <<'P'
 <key>com.apple.security.files.user-selected.read-write</key><true/>
 </dict></plist>
 P
-swiftc -O -swift-version 5 -parse-as-library -target "$(uname -m)-apple-macosx14.0" \
-  -o "$WORK/$APP/Contents/MacOS/TOTP-Import" Sources/*.swift
+for ARCH in arm64 x86_64; do
+  swiftc -O -swift-version 5 -parse-as-library -target "$ARCH-apple-macosx14.0" \
+    -o "$WORK/bin-$ARCH" Sources/*.swift
+done
+lipo -create "$WORK/bin-arm64" "$WORK/bin-x86_64" -output "$WORK/$APP/Contents/MacOS/TOTP-Import"
 codesign --force --sign - --entitlements "$WORK/entitlements.plist" "$WORK/$APP"
 rm -rf "$APP"
 ditto "$WORK/$APP" "$APP"

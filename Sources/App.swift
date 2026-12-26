@@ -10,6 +10,8 @@ struct TOTPImportApp: App {
     }
 }
 
+func konten(_ n: Int) -> String { n == 1 ? "1 Konto" : "\(n) Konten" }
+
 final class Model: ObservableObject {
     @Published var accounts: [OTPAccount] = []
     @Published var selected: Set<UUID> = []
@@ -50,7 +52,7 @@ final class Model: ObservableObject {
             accounts += batch.accounts
             selected.formUnion(batch.accounts.filter { $0.unsupportedReason == nil }.map(\.id))
             NSSound(named: "Glass")?.play()
-            show("QR-Code \(batch.index + 1) von \(batch.size) gelesen, \(batch.accounts.count) Konten.")
+            show("QR-Code \(batch.index + 1) von \(batch.size) gelesen, \(konten(batch.accounts.count)).")
         } catch {
             if uri != lastInvalid || !fromCamera { show(error.localizedDescription, error: true) }
             lastInvalid = uri
@@ -148,7 +150,7 @@ struct ContentView: View {
     private var list: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(model.batchSize == 0 ? "Noch keine Konten" : "\(model.accounts.count) Konten").font(.headline)
+                Text(model.batchSize == 0 ? "Noch keine Konten" : konten(model.accounts.count)).font(.headline)
                 if model.batchSize > 0 && !model.isComplete {
                     Text("QR-Code \(model.missing) von \(model.batchSize) fehlt noch").foregroundStyle(.orange)
                 }
@@ -260,7 +262,7 @@ struct ExportSheet: View {
         do {
             try KDBXWriter.database(accounts: accounts, password: form.password).write(to: url, options: .atomic)
             try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-            done("\(accounts.count) Konten gespeichert. Führe die Datei jetzt in KeePassXC mit deiner Datenbank zusammen.")
+            done("\(konten(accounts.count)) gespeichert. Führe die Datei jetzt in KeePassXC mit deiner Datenbank zusammen.")
             dismiss()
         } catch {
             form.problem = "Speichern fehlgeschlagen: \(error.localizedDescription)"

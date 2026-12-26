@@ -6,13 +6,24 @@ Die App läuft in der macOS-Sandbox ohne Netzwerkrecht, sie kann also nichts ver
 
 ## Installation
 
-Benötigt macOS 14 oder neuer und die Xcode Command Line Tools. Im Projektordner ausführen:
+Benötigt macOS 14 oder neuer, Apple Silicon oder Intel (auf Intel bisher nicht getestet).
+
+1. Unter [Releases](https://github.com/pickluxx/google-authenticator-to-keepassxc/releases/latest) die Datei `TOTP-Import-1.0.zip` laden und entpacken.
+2. `TOTP-Import.app` in den Ordner „Programme“ ziehen und öffnen.
+3. macOS blockiert den ersten Start, weil die App nicht von Apple beglaubigt ist. Die Meldung schließen, **nicht** in den Papierkorb legen.
+4. Systemeinstellungen → Datenschutz & Sicherheit öffnen, nach unten scrollen und bei TOTP-Import auf „Dennoch öffnen“ klicken. Das ist nur einmal nötig.
+
+Gib nur Apps frei, denen du vertraust. Der Quellcode liegt hier offen, und du kannst die App auch [selbst bauen](#selbst-bauen).
+
+### Download prüfen (optional)
+
+Beide Dateien des Releases in denselben Ordner laden und dort im Terminal ausführen:
 
 ```bash
-./build.sh
+shasum -a 256 -c TOTP-Import-1.0.zip.sha256
 ```
 
-Danach liegt `TOTP-Import.app` im Projektordner und kann nach „Programme“ verschoben werden.
+Die Prüfsumme zeigt, ob der Download vollständig und unverändert ist. Ausgabe bei Erfolg: `TOTP-Import-1.0.zip: OK`. Hat der Browser die ZIP-Datei automatisch entpackt, fehlt sie für die Prüfung.
 
 ## Benutzung
 
@@ -34,6 +45,14 @@ Die Konten liegen danach in der Gruppe „Google Authenticator“. Nur einmal zu
 ## Grenzen
 
 Zählerbasierte Konten (HOTP) und MD5 unterstützt KeePassXC nicht. Die App zeigt sie an, exportiert sie aber nicht.
+
+## Selbst bauen
+
+Benötigt nur die Xcode Command Line Tools (`xcode-select --install`). Im Projektordner ausführen:
+
+```bash
+./build.sh
+```
 
 ## Tests
 
