@@ -172,7 +172,7 @@ struct ContentView: View {
             HStack {
                 Text("\(model.exportable.count) ausgewählt").foregroundStyle(.secondary)
                 Spacer()
-                Button("Für KeePassXC speichern …") { model.exporting = true }
+                Button("Für KeePass speichern …") { model.exporting = true }
                     .buttonStyle(.borderedProminent).disabled(model.exportable.isEmpty)
             }
             .padding(14)
@@ -226,6 +226,7 @@ final class ExportForm: ObservableObject {
     @Published var password = ""
     @Published var repeated = ""
     @Published var problem: String?
+    @Published var format = TargetFormat.keePassXC
 }
 
 struct ExportSheet: View {
@@ -237,8 +238,9 @@ struct ExportSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Verschlüsselte Datei erstellen").font(.title3.bold())
-            Text("Lege ein Passwort für die Übergabedatei fest. KeePassXC fragt beim Zusammenführen danach.")
+            Text("Wähle dein Programm und lege ein Passwort für die Übergabedatei fest. Das Programm fragt beim Übernehmen danach.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Picker("Programm", selection: $form.format) { ForEach(TargetFormat.allCases) { Text($0.rawValue).tag($0) } }
             SecureField("Passwort (mindestens 10 Zeichen)", text: $form.password)
             SecureField("Passwort wiederholen", text: $form.repeated)
             if let text = form.problem ?? (!form.repeated.isEmpty && form.password != form.repeated ? "Die Passwörter stimmen nicht überein." : nil) {
@@ -260,9 +262,9 @@ struct ExportSheet: View {
         panel.allowedContentTypes = [UTType(filenameExtension: "kdbx") ?? .data]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try KDBXWriter.database(accounts: accounts, password: form.password).write(to: url, options: .atomic)
+            try KDBXWriter.database(accounts: accounts, password: form.password, format: form.format).write(to: url, options: .atomic)
             try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-            done("\(konten(accounts.count)) gespeichert. Führe die Datei jetzt in KeePassXC mit deiner Datenbank zusammen.")
+            done("\(konten(accounts.count)) gespeichert. Übernimm die Datei jetzt in \(form.format.appName) in deine Datenbank.")
             dismiss()
         } catch {
             form.problem = "Speichern fehlgeschlagen: \(error.localizedDescription)"

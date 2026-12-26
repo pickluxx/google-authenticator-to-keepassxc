@@ -2,11 +2,32 @@ import CommonCrypto
 import CryptoKit
 import Foundation
 
+/// KDBX ist einheitlich, die TOTP-Felder darin sind es nicht.
+enum TargetFormat: String, CaseIterable, Identifiable {
+    case keePassXC = "KeePassXC und kompatible"
+    case keePass2 = "KeePass 2.x (ab 2.47)"
+
+    var id: Self { self }
+    var appName: String { self == .keePassXC ? "KeePassXC" : "KeePass" }
+
+    /// Zusätzliche Felder eines Eintrags; isSecret kennzeichnet geschützte Werte.
+    func fields(for a: OTPAccount) -> [(key: String, value: String, isSecret: Bool)] {
+        switch self {
+        case .keePassXC:
+            return [("otp", a.otpauthURI, true)]
+        case .keePass2:  // https://keepass.info/help/base/placeholders.html#otp
+            let algorithm = a.algorithm.rawValue.replacingOccurrences(of: "SHA", with: "HMAC-SHA-")
+            return [("TimeOtp-Secret-Base32", a.base32Secret, true), ("TimeOtp-Length", "\(a.digits)", false),
+                    ("TimeOtp-Period", "\(OTPAccount.period)", false), ("TimeOtp-Algorithm", algorithm, false)]
+        }
+    }
+}
+
 /// Schreibt eine neue KDBX-4-Datenbank (AES-256, AES-KDF, ChaCha20 für geschützte Felder).
 enum KDBXWriter {
     static let kdfRounds: UInt64 = 6_000_000
 
-    static func database(accounts: [OTPAccount], password: String) throws -> Data {
+    static func database(accounts: [OTPAccount], password: String, format: TargetFormat) throws -> Data {
         let masterSeed = try random(32), iv = try random(16), kdfSeed = try random(32), streamKey = try random(64)
 
         // Äußerer Header
@@ -36,7 +57,7 @@ enum KDBXWriter {
         inner.append(2); inner.le(UInt32(64)); inner.append(streamKey)
         inner.append(0); inner.le(UInt32(0))
         var stream = ChaCha20(streamKey: streamKey)
-        inner.append(Data(xml(accounts, &stream).utf8))
+        inner.append(Data(xml(accounts, format, &stream).utf8))
         let encrypted = try aesCBC(inner, key: cipherKey, iv: iv)
 
         var out = header
@@ -110,7 +131,7 @@ enum KDBXWriter {
         return Data(bytes)
     }
 
-    private static func xml(_ accounts: [OTPAccount], _ stream: inout ChaCha20) -> String {
+    private static func xml(_ accounts: [OTPAccount], _ format: TargetFormat, _ stream: inout ChaCha20) -> String {
         var seconds = Data(); seconds.le(UInt64(Int64(Date().timeIntervalSince1970) + 62_135_596_800))
         let now = seconds.base64EncodedString()
         let times = "<Times><LastModificationTime>\(now)</LastModificationTime><CreationTime>\(now)</CreationTime><LastAccessTime>\(now)</LastAccessTime><ExpiryTime>\(now)</ExpiryTime><Expires>False</Expires><UsageCount>0</UsageCount><LocationChanged>\(now)</LocationChanged></Times>"
@@ -134,7 +155,8 @@ enum KDBXWriter {
         for a in accounts {
             s += "<Entry><UUID>\(uuid())</UUID><IconID>0</IconID>\(times)"
             s += plain("Title", a.title) + plain("UserName", a.username) + secret("Password", "") + plain("URL", "") + plain("Notes", "")
-            s += secret("otp", a.otpauthURI) + "</Entry>"
+            for f in format.fields(for: a) { s += f.isSecret ? secret(f.key, f.value) : plain(f.key, f.value) }
+            s += "</Entry>"
         }
         return s + "</Group></Group></Root></KeePassFile>"
     }

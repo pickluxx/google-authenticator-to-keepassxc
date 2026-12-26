@@ -22,10 +22,10 @@ struct OTPAccount: Identifiable {
 
     var title: String { !issuer.isEmpty ? issuer : (!username.isEmpty ? username : "Ohne Namen") }
 
-    /// Grund, warum KeePassXC den Eintrag nicht nutzen kann, sonst nil.
+    /// Grund, warum der Eintrag nicht exportiert werden kann, sonst nil.
     var unsupportedReason: String? {
-        if !isTOTP { return "Zählerbasiert (HOTP), von KeePassXC nicht unterstützt" }
-        if algorithm == .md5 { return "MD5, von KeePassXC nicht unterstützt" }
+        if !isTOTP { return "Zählerbasiert (HOTP); wird nicht unterstützt" }
+        if algorithm == .md5 { return "MD5; wird nicht unterstützt" }
         if secret.isEmpty { return "Kein Secret enthalten" }
         return nil
     }
@@ -50,7 +50,9 @@ struct OTPAccount: Identifiable {
         var allowed = CharacterSet(charactersIn: "-._~")
         allowed.insert(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
         func enc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: allowed) ?? "" }
-        let label = issuer.isEmpty ? enc(username) : enc(issuer) + ":" + enc(username)
+        // Der Kontoname ist im Key-URI-Format Pflicht; KeePassXC schreibt ohne Benutzernamen ebenfalls "none".
+        let account = username.isEmpty ? "none" : enc(username)
+        let label = issuer.isEmpty ? account : enc(issuer) + ":" + account
         var uri = "otpauth://totp/\(label)?secret=\(base32Secret)&period=\(Self.period)&digits=\(digits)&algorithm=\(algorithm.rawValue)"
         if !issuer.isEmpty { uri += "&issuer=\(enc(issuer))" }
         return uri
