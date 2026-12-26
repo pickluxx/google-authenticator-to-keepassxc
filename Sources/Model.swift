@@ -3,6 +3,13 @@ import Foundation
 
 func konten(_ n: Int) -> String { n == 1 ? String(localized: "1 Konto") : String(localized: "\(n) Konten") }
 
+/// Zufälliges Passwort mit 125 Bit, z. B. "k7mq2-…". Ohne l, o, 0 und 1, damit es sich auch abtippen lässt.
+func generatePassword() -> String {
+    let alphabet = Array("abcdefghijkmnpqrstuvwxyz23456789")
+    var rng = SystemRandomNumberGenerator()  // auf Apple-Systemen kryptografisch sicher
+    return (0..<5).map { _ in String((0..<5).map { _ in alphabet.randomElement(using: &rng)! }) }.joined(separator: "-")
+}
+
 final class Model: ObservableObject {
     @Published var accounts: [OTPAccount] = []
     @Published var selected: Set<UUID> = []
@@ -11,6 +18,8 @@ final class Model: ObservableObject {
     @Published var choosingFiles = false
     @Published var exporting = false
     @Published var dropTargeted = false
+    /// Erzeugtes Passwort der zuletzt gespeicherten Datei, damit es sich danach noch kopieren lässt.
+    @Published var savedPassword: String?
     @Published private(set) var batchSize = 0
     @Published private(set) var readIndexes: Set<Int> = []
     private var batchID: UInt64?
@@ -91,22 +100,33 @@ final class Model: ObservableObject {
     func reset() {
         accounts = []; selected = []; message = nil; batchSize = 0
         readIndexes = []; batchID = nil; seen = []; lastInvalid = ""
+        savedPassword = nil
     }
 
     // MARK: Zwischenablage
 
     func copySecret(_ account: OTPAccount) {
+        copy(account.base32Secret, clearAfter: 30)
+        show("Secret von „\(account.title)“ kopiert. Die Zwischenablage wird in 30 Sekunden geleert.")
+    }
+
+    func copyPassword(_ password: String) {
+        copy(password, clearAfter: 120)  // länger, weil man erst zu KeePass wechseln und die Datei auswählen muss
+        show("Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert.")
+    }
+
+    func copy(_ value: String, clearAfter seconds: Double) {
         pasteboard.prepareForNewContents(with: .currentHostOnly)  // nicht über die allgemeine Zwischenablage an andere Geräte
-        pasteboard.setString(account.base32Secret, forType: .string)
+        pasteboard.setString(value, forType: .string)
         // Zwischenablage-Manager sollen den Wert nicht speichern.
         pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
         let change = pasteboard.changeCount
         copiedChange = change
-        DispatchQueue.main.asyncAfter(deadline: .now() + 30) { if self.copiedChange == change { self.clearCopiedSecret() } }
-        show("Secret von „\(account.title)“ kopiert. Die Zwischenablage wird in 30 Sekunden geleert.")
+        // wallDeadline läuft im Ruhezustand weiter, deadline nicht.
+        DispatchQueue.main.asyncAfter(wallDeadline: .now() + seconds) { if self.copiedChange == change { self.clearCopiedSecret() } }
     }
 
-    /// Leert die Zwischenablage nur, wenn dort noch das von uns kopierte Secret liegt.
+    /// Leert die Zwischenablage nur, wenn dort noch der von uns kopierte Wert liegt.
     func clearCopiedSecret() {
         if let change = copiedChange, pasteboard.changeCount == change { pasteboard.clearContents() }
         copiedChange = nil

@@ -14,8 +14,8 @@ cat > "$WORK/$APP/Contents/Info.plist" <<'P'
 <key>CFBundleName</key><string>TOTP-Import</string>
 <key>CFBundleExecutable</key><string>TOTP-Import</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.3</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>1.4</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>

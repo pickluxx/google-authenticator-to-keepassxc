@@ -55,3 +55,8 @@
 "Verschlüsselung fehlgeschlagen." = "Verschlüsselung fehlgeschlagen.";
 "Kein sicherer Zufall verfügbar." = "Kein sicherer Zufall verfügbar.";
 "„%@“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht." = "„%@“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht.";
+"Passwort erzeugen" = "Passwort erzeugen";
+"Passwort kopieren" = "Passwort kopieren";
+"Passwort der Datei kopieren" = "Passwort der Datei kopieren";
+"Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert." = "Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert.";
+"Kopiere oder notiere das Passwort. Ohne es lässt sich die Datei nicht öffnen." = "Kopiere oder notiere das Passwort. Ohne es lässt sich die Datei nicht öffnen.";

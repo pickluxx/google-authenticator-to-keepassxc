@@ -55,3 +55,8 @@
 "Verschlüsselung fehlgeschlagen." = "Cifratura non riuscita.";
 "Kein sicherer Zufall verfügbar." = "Nessuna fonte casuale sicura disponibile.";
 "„%@“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht." = "“%@” esiste già e non è stato modificato. Scegli un altro nome per non perdere alcun database.";
+"Passwort erzeugen" = "Genera password";
+"Passwort kopieren" = "Copia password";
+"Passwort der Datei kopieren" = "Copia la password del file";
+"Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert." = "Password copiata. Gli appunti verranno svuotati tra 2 minuti.";
+"Kopiere oder notiere das Passwort. Ohne es lässt sich die Datei nicht öffnen." = "Copia o annota la password. Senza di essa il file non può essere aperto.";

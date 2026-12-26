@@ -12,7 +12,7 @@ Die App läuft in der macOS-Sandbox ohne Netzwerkrecht, sie kann also nichts ver
 
 Benötigt macOS 14 oder neuer, Apple Silicon oder Intel (auf Intel bisher nicht getestet).
 
-1. Unter [Releases](https://github.com/pickluxx/google-authenticator-to-keepassxc/releases/latest) die Datei `TOTP-Import-1.3.zip` laden und entpacken.
+1. Unter [Releases](https://github.com/pickluxx/google-authenticator-to-keepassxc/releases/latest) die Datei `TOTP-Import-1.4.zip` laden und entpacken.
 2. `TOTP-Import.app` in den Ordner „Programme“ ziehen und öffnen.
 3. macOS blockiert den ersten Start, weil die App nicht von Apple beglaubigt ist. Die Meldung schließen, **nicht** in den Papierkorb legen.
 4. Systemeinstellungen → Datenschutz & Sicherheit öffnen, nach unten scrollen und bei TOTP-Import auf „Dennoch öffnen“ klicken. Das ist nur einmal nötig.
@@ -24,17 +24,17 @@ Gib nur Apps frei, denen du vertraust. Der Quellcode liegt hier offen, und du ka
 Beide Dateien des Releases in denselben Ordner laden und dort im Terminal ausführen:
 
 ```bash
-shasum -a 256 -c TOTP-Import-1.3.zip.sha256
+shasum -a 256 -c TOTP-Import-1.4.zip.sha256
 ```
 
-Die Prüfsumme zeigt, ob der Download vollständig angekommen ist. Sie liegt an derselben Stelle wie die App und beweist deshalb nicht, von wem sie stammt. Wer sichergehen will, prüft den Quellcode und [baut die App selbst](#selbst-bauen). Ausgabe bei Erfolg: `TOTP-Import-1.3.zip: OK`. Hat der Browser die ZIP-Datei automatisch entpackt, fehlt sie für die Prüfung.
+Die Prüfsumme zeigt, ob der Download vollständig angekommen ist. Sie liegt an derselben Stelle wie die App und beweist deshalb nicht, von wem sie stammt. Wer sichergehen will, prüft den Quellcode und [baut die App selbst](#selbst-bauen). Ausgabe bei Erfolg: `TOTP-Import-1.4.zip: OK`. Hat der Browser die ZIP-Datei automatisch entpackt, fehlt sie für die Prüfung.
 
 ## Benutzung
 
 1. Google Authenticator: Menü → Konten übertragen → Konten exportieren.
 2. `TOTP-Import.app` öffnen, „Kamera starten“ und die QR-Codes nacheinander in die Kamera halten. Alternativ Bilder der QR-Codes in das Feld ziehen.
 3. Die angezeigten Codes mit dem Handy vergleichen.
-4. „Für KeePass speichern …“, das eigene Programm wählen und ein Passwort für die Übergabedatei festlegen.
+4. „Für KeePass speichern …“, das eigene Programm wählen und ein Passwort für die Übergabedatei festlegen. „Passwort erzeugen“ erstellt ein sicheres, das sich kopieren lässt.
 5. **Vorher eine Sicherungskopie der eigenen Datenbank anlegen.** Dann die Datei übernehmen:
    - **KeePassXC:** Die eigene Datenbank öffnen, im Menü „Datenbank“ das Zusammenführen aus einer Datenbank wählen (englisch: Database → Merge From Database) und die Übergabedatei angeben.
    - **KeePass 2.x (ab 2.47):** Die eigene Datenbank öffnen, File → Import, Format „KeePass KDBX (2.x)“ wählen und die Übergabedatei angeben. Codes liefert der Platzhalter `{TIMEOTP}`. Dieses Format ist noch nicht mit KeePass selbst getestet.
@@ -45,7 +45,7 @@ Die Konten liegen danach in der Gruppe „Google Authenticator“. Nur einmal ü
 
 ## Schutz in der App
 
-- Kopierte Secrets bleiben auf diesem Mac und werden nach 30 Sekunden oder beim Beenden aus der Zwischenablage gelöscht.
+- Kopierte Secrets und Passwörter bleiben auf diesem Mac. Die App löscht sie beim Beenden aus der Zwischenablage, Secrets spätestens nach 30 Sekunden, Passwörter nach 2 Minuten.
 - Nach 5 Minuten ohne Nutzung entfernt die App alle eingelesenen Konten.
 - Vorhandene Dateien überschreibt sie nie.
 - Geschweifte Klammern in Kontonamen werden durch runde ersetzt, damit KeePass sie nicht als Platzhalter ausführt.

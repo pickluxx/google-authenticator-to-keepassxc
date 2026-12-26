@@ -34,7 +34,7 @@ struct ContentView: View {
         .fileImporter(isPresented: $model.choosingFiles, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { urls.forEach(model.add(file:)) }
         }
-        .sheet(isPresented: $model.exporting) { ExportSheet(accounts: model.exportable) { model.show($0) } }
+        .sheet(isPresented: $model.exporting) { ExportSheet(accounts: model.exportable, model: model) }
     }
 
     private var source: some View {
@@ -71,6 +71,9 @@ struct ContentView: View {
             if let message = model.message {
                 Label(message, systemImage: model.isError ? "exclamationmark.triangle" : "checkmark.circle")
                     .foregroundStyle(model.isError ? Color.red : Color.primary).fixedSize(horizontal: false, vertical: true)
+            }
+            if let password = model.savedPassword {
+                Button("Passwort der Datei kopieren", systemImage: "doc.on.doc") { model.copyPassword(password) }
             }
             Spacer(minLength: 0)
             HStack {
@@ -162,13 +165,15 @@ struct ContentView: View {
 final class ExportForm: ObservableObject {
     @Published var password = ""
     @Published var repeated = ""
+    @Published var generated = ""
+    @Published var copied = false
     @Published var problem: String?
     @Published var format = TargetFormat.keePassXC
 }
 
 struct ExportSheet: View {
     let accounts: [OTPAccount]
-    let done: (String.LocalizationValue) -> Void
+    let model: Model
     @Environment(\.dismiss) private var dismiss
     @StateObject private var form = ExportForm()
 
@@ -180,6 +185,24 @@ struct ExportSheet: View {
             Picker("Programm", selection: $form.format) { ForEach(TargetFormat.allCases) { Text($0.label).tag($0) } }
             SecureField("Passwort (mindestens 10 Zeichen)", text: $form.password)
             SecureField("Passwort wiederholen", text: $form.repeated)
+            Button("Passwort erzeugen", action: generate)
+            if usesGenerated {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        // Bewusst nicht markierbar: ⌘C würde das automatische Leeren der Zwischenablage umgehen.
+                        Text(verbatim: form.password).font(.system(.body, design: .monospaced))
+                        Spacer()
+                        Button("Passwort kopieren", systemImage: "doc.on.doc") {
+                            model.copyPassword(form.password)
+                            form.copied = true
+                        }
+                        .labelStyle(.iconOnly).help("Passwort kopieren")
+                    }
+                    Text(form.copied ? "Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert." : "Kopiere oder notiere das Passwort. Ohne es lässt sich die Datei nicht öffnen.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(10).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            }
             if let text = form.problem ?? (!form.repeated.isEmpty && form.password != form.repeated ? String(localized: "Die Passwörter stimmen nicht überein.") : nil) {
                 Text(text).foregroundStyle(.red)
             }
@@ -193,6 +216,15 @@ struct ExportSheet: View {
         .textFieldStyle(.roundedBorder).padding(20).frame(width: 400)
     }
 
+    private var usesGenerated: Bool { !form.generated.isEmpty && form.password == form.generated }
+
+    private func generate() {
+        form.generated = generatePassword()
+        form.password = form.generated
+        form.repeated = form.generated
+        form.copied = false
+    }
+
     private func save() {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "google-authenticator.kdbx"
@@ -200,7 +232,8 @@ struct ExportSheet: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try KDBXWriter.database(accounts: accounts, password: form.password, format: form.format).writeNewFile(to: url)
-            done("\(konten(accounts.count)) gespeichert. Übernimm die Datei jetzt in \(form.format.appName) in deine Datenbank.")
+            model.savedPassword = usesGenerated ? form.password : nil
+            model.show("\(konten(accounts.count)) gespeichert. Übernimm die Datei jetzt in \(form.format.appName) in deine Datenbank.")
             dismiss()
         } catch {
             form.problem = String(localized: "Speichern fehlgeschlagen: \(error.localizedDescription)")

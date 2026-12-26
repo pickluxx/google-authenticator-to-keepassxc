@@ -55,3 +55,8 @@
 "Verschlüsselung fehlgeschlagen." = "Encryption failed.";
 "Kein sicherer Zufall verfügbar." = "No secure random source available.";
 "„%@“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht." = "“%@” already exists and was not changed. Choose a different name so that no database is lost.";
+"Passwort erzeugen" = "Generate password";
+"Passwort kopieren" = "Copy password";
+"Passwort der Datei kopieren" = "Copy file password";
+"Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert." = "Password copied. The clipboard will be cleared in 2 minutes.";
+"Kopiere oder notiere das Passwort. Ohne es lässt sich die Datei nicht öffnen." = "Copy or write down the password. The file cannot be opened without it.";

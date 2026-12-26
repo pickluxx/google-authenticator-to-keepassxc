@@ -55,3 +55,8 @@
 "Verschlüsselung fehlgeschlagen." = "Échec du chiffrement.";
 "Kein sicherer Zufall verfügbar." = "Aucune source aléatoire sûre disponible.";
 "„%@“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht." = "« %@ » existe déjà et n’a pas été modifié. Choisissez un autre nom afin de ne perdre aucune base de données.";
+"Passwort erzeugen" = "Générer un mot de passe";
+"Passwort kopieren" = "Copier le mot de passe";
+"Passwort der Datei kopieren" = "Copier le mot de passe du fichier";
+"Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert." = "Mot de passe copié. Le presse-papiers sera vidé dans 2 minutes.";
+"Kopiere oder notiere das Passwort. Ohne es lässt sich die Datei nicht öffnen." = "Copiez ou notez le mot de passe. Sans lui, le fichier ne peut pas être ouvert.";

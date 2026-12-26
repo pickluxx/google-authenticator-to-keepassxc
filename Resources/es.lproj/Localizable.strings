@@ -55,3 +55,8 @@
 "Verschlüsselung fehlgeschlagen." = "Error de cifrado.";
 "Kein sicherer Zufall verfügbar." = "No hay ninguna fuente aleatoria segura disponible.";
 "„%@“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht." = "«%@» ya existe y no se ha modificado. Elige otro nombre para no perder ninguna base de datos.";
+"Passwort erzeugen" = "Generar contraseña";
+"Passwort kopieren" = "Copiar contraseña";
+"Passwort der Datei kopieren" = "Copiar la contraseña del archivo";
+"Passwort kopiert. Die Zwischenablage wird in 2 Minuten geleert." = "Contraseña copiada. El portapapeles se vaciará en 2 minutos.";
+"Kopiere oder notiere das Passwort. Ohne es lässt sich die Datei nicht öffnen." = "Copia o anota la contraseña. Sin ella no se puede abrir el archivo.";
