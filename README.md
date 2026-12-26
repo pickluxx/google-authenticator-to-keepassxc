@@ -60,7 +60,7 @@ Benötigt nur die Xcode Command Line Tools (`xcode-select --install`). Im Projek
 python3 Tests/test.py
 ```
 
-Der Test nutzt erfundene Konten und entschlüsselt die erzeugte Datei unabhängig vom Swift-Code. Das Zusammenführen in KeePassXC selbst ist nicht automatisiert getestet.
+Der Test nutzt erfundene Konten und entschlüsselt die erzeugte Datei unabhängig vom Swift-Code. Das Zusammenführen wurde von Hand mit KeePassXC 2.7.12 unter macOS 27.2.1 (Apple Silicon) geprüft, automatisiert getestet ist es nicht.
 
 ## Lizenz
 
