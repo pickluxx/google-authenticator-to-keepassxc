@@ -1,0 +1,9 @@
+TOTP-Import.app/
+.DS_Store
+__pycache__/
+# Niemals Exporte oder QR-Codes einchecken
+*.kdbx
+*.png
+*.jpg
+*.jpeg
+*.heic
