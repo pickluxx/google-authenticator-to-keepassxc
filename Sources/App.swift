@@ -2,90 +2,16 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+let projectURL = URL(string: "https://github.com/pickluxx/google-authenticator-to-keepassxc")!
+
 @main
 struct TOTPImportApp: App {
     var body: some Scene {
         Window("TOTP-Import", id: "main") { ContentView() }
             .defaultSize(width: 900, height: 600)
-    }
-}
-
-func konten(_ n: Int) -> String { n == 1 ? "1 Konto" : "\(n) Konten" }
-
-final class Model: ObservableObject {
-    @Published var accounts: [OTPAccount] = []
-    @Published var selected: Set<UUID> = []
-    @Published var message: String?
-    @Published var isError = false
-    @Published var choosingFiles = false
-    @Published var exporting = false
-    @Published var dropTargeted = false
-    @Published private(set) var batchSize = 0
-    @Published private(set) var readIndexes: Set<Int> = []
-    private var batchID: UInt64?
-    private var seen: Set<String> = []
-    private var lastInvalid = ""
-
-    var isComplete: Bool { batchSize > 0 && readIndexes.count == batchSize }
-    var missing: String { (0..<batchSize).filter { !readIndexes.contains($0) }.map { "\($0 + 1)" }.joined(separator: ", ") }
-    var exportable: [OTPAccount] { accounts.filter { selected.contains($0.id) && $0.unsupportedReason == nil } }
-
-    func show(_ text: String, error: Bool = false) { message = text; isError = error }
-
-    func add(_ uri: String, fromCamera: Bool = false) {
-        if seen.contains(uri) {
-            if !fromCamera { show("Dieser QR-Code wurde schon gelesen.") }
-            return
-        }
-        do {
-            let batch = try MigrationBatch(uri: uri)
-            if let id = batchID, id != batch.batchID || batchSize != batch.size {
-                if uri != lastInvalid { show("Dieser QR-Code gehört zu einem anderen Export. Klicke auf „Zurücksetzen“, um neu zu beginnen.", error: true) }
-                lastInvalid = uri
-                return
+            .commands {
+                CommandGroup(replacing: .help) { Link("TOTP-Import auf GitHub", destination: projectURL) }
             }
-            seen.insert(uri)
-            guard !readIndexes.contains(batch.index) else { return }
-            batchID = batch.batchID
-            batchSize = batch.size
-            readIndexes.insert(batch.index)
-            accounts += batch.accounts
-            selected.formUnion(batch.accounts.filter { $0.unsupportedReason == nil }.map(\.id))
-            NSSound(named: "Glass")?.play()
-            show("QR-Code \(batch.index + 1) von \(batch.size) gelesen, \(konten(batch.accounts.count)).")
-        } catch {
-            if uri != lastInvalid || !fromCamera { show(error.localizedDescription, error: true) }
-            lastInvalid = uri
-        }
-    }
-
-    func add(imageData: Data) {
-        let codes = QRReader.read(imageData: imageData)
-        if codes.isEmpty { show("Im Bild wurde kein QR-Code erkannt.", error: true) }
-        codes.forEach { add($0) }
-    }
-
-    func add(file: URL) {
-        let access = file.startAccessingSecurityScopedResource()
-        defer { if access { file.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: file) else { return show("„\(file.lastPathComponent)“ lässt sich nicht lesen.", error: true) }
-        add(imageData: data)
-    }
-
-    func reset() {
-        accounts = []; selected = []; message = nil; batchSize = 0
-        readIndexes = []; batchID = nil; seen = []; lastInvalid = ""
-    }
-
-    func copySecret(_ account: OTPAccount) {
-        let board = NSPasteboard.general
-        board.clearContents()
-        board.setString(account.base32Secret, forType: .string)
-        // Zwischenablage-Manager sollen den Wert nicht speichern.
-        board.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
-        let change = board.changeCount
-        DispatchQueue.main.asyncAfter(deadline: .now() + 30) { if board.changeCount == change { board.clearContents() } }
-        show("Secret von „\(account.title)“ kopiert. Die Zwischenablage wird in 30 Sekunden geleert.")
     }
 }
 
@@ -100,7 +26,10 @@ struct ContentView: View {
             list.frame(minWidth: 460, maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(minHeight: 500)
-        .onAppear { camera.onCode = { model.add($0, fromCamera: true) } }
+        .onAppear {
+            camera.onCode = { model.add($0, fromCamera: true) }
+            model.watchActivity()
+        }
         .onChange(of: model.isComplete) { _, complete in if complete { camera.stop() } }
         .fileImporter(isPresented: $model.choosingFiles, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { urls.forEach(model.add(file:)) }
@@ -144,6 +73,14 @@ struct ContentView: View {
                     .foregroundStyle(model.isError ? Color.red : Color.primary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
+            HStack {
+                Link("Projekt auf GitHub", destination: projectURL).help(projectURL.absoluteString)
+                Spacer()
+                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                    Text("Version \(version)").foregroundStyle(.secondary)
+                }
+            }
+            .font(.callout)
         }
     }
 
@@ -262,8 +199,7 @@ struct ExportSheet: View {
         panel.allowedContentTypes = [UTType(filenameExtension: "kdbx") ?? .data]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try KDBXWriter.database(accounts: accounts, password: form.password, format: form.format).write(to: url, options: .atomic)
-            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            try KDBXWriter.database(accounts: accounts, password: form.password, format: form.format).writeNewFile(to: url)
             done("\(konten(accounts.count)) gespeichert. Übernimm die Datei jetzt in \(form.format.appName) in deine Datenbank.")
             dismiss()
         } catch {

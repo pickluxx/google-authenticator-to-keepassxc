@@ -14,14 +14,15 @@ cat > "$WORK/$APP/Contents/Info.plist" <<'P'
 <key>CFBundleName</key><string>TOTP-Import</string>
 <key>CFBundleExecutable</key><string>TOTP-Import</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>CFBundleDevelopmentRegion</key><string>de</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSCameraUsageDescription</key><string>Zum Lesen der Export-QR-Codes aus Google Authenticator. Bilder werden nicht gespeichert.</string>
 </dict></plist>
 P
+# Hardened Runtime (--options runtime) verhindert, dass andere Programme Code in die App einschleusen.
 # Sandbox ohne Netzwerkrecht: macOS selbst verhindert, dass die App Daten versendet.
 cat > "$WORK/entitlements.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -37,7 +38,7 @@ for ARCH in arm64 x86_64; do
     -o "$WORK/bin-$ARCH" Sources/*.swift
 done
 lipo -create "$WORK/bin-arm64" "$WORK/bin-x86_64" -output "$WORK/$APP/Contents/MacOS/TOTP-Import"
-codesign --force --sign - --entitlements "$WORK/entitlements.plist" "$WORK/$APP"
+codesign --force --options runtime --sign - --entitlements "$WORK/entitlements.plist" "$WORK/$APP"
 rm -rf "$APP"
 ditto "$WORK/$APP" "$APP"
 echo "Fertig: $PWD/$APP"

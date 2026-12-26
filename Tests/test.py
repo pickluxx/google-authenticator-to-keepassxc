@@ -19,14 +19,15 @@ def acc(secret, name, issuer, algo=1, digits=1, typ=2):
 A = [(bytes(range(20)), "GitHub:anna", "GitHub"), (b"\xff\xfe\xfb" * 7, "Müller & Söhne:max@example.com", ""),
      (b"x" * 32, "a<b>", "Bank ÄÖ/?&=", 2, 2)]
 A += [(hashlib.sha1(b"%d" % i).digest(), "user%d@example.com" % i, "Dienst %d" % i) for i in range(7)]
-B = [(b"y" * 64, "lang", "S512", 3), (b"zaehler".ljust(10), "hotp", "Alt", 1, 1, 1), (b"\x01" * 10, "nur-konto", ""), (b"\x02" * 11, "", "Ohne Konto")]
+B = [(b"y" * 64, "lang", "S512", 3), (b"zaehler".ljust(10), "hotp", "Alt", 1, 1, 1), (b"\x01" * 10, "nur-konto", ""), (b"\x02" * 11, "", "Ohne Konto"),
+     (b"\x03" * 20, "{REF:P@T:Bank}", "{CMD:/calc.exe/}")]
 uris = []
 for i, group in enumerate((A, B)):
     payload = b"".join(acc(*a) for a in group) + num(2, 1) + num(3, 2) + num(4, i) + num(5, 123456789)
     uris.append("otpauth-migration://offline?data=" + quote(base64.b64encode(payload).decode(), safe=""))
 
 exe, db = os.path.join(tmp, "test"), os.path.join(tmp, "test.kdbx")
-src = [os.path.join(here, "../Sources", f) for f in ("Migration.swift", "KDBX.swift", "QR.swift")]
+src = [os.path.join(here, "../Sources", f) for f in ("Migration.swift", "KDBX.swift", "QR.swift", "Model.swift")]
 subprocess.run(["swiftc", "-O", "-swift-version", "5", "-o", exe, *src, os.path.join(here, "main.swift")], check=True)
 print(subprocess.run([exe, db, PW, *uris], check=True, stdout=subprocess.PIPE, text=True).stdout.strip())
 
@@ -110,7 +111,7 @@ def read_db(path):
 
 entries = read_db(db)
 expected = [a for a in A + B if len(a) < 6]  # HOTP wird übersprungen
-assert len(entries) == len(expected) == 13
+assert len(entries) == len(expected) == 14
 for e, a in zip(entries, expected):
     u = urlsplit(e["otp"]); qs = parse_qs(u.query); s = qs["secret"][0]
     assert u.scheme == "otpauth" and u.netloc == "totp"
@@ -121,9 +122,12 @@ assert (entries[0]["Title"], entries[0]["UserName"]) == ("GitHub", "anna")
 assert (entries[1]["Title"], entries[1]["UserName"]) == ("Müller & Söhne", "max@example.com")
 assert (entries[2]["Title"], entries[2]["UserName"]) == ("Bank ÄÖ/?&=", "a<b>")
 assert parse_qs(urlsplit(entries[2]["otp"]).query)["issuer"] == ["Bank ÄÖ/?&="]
-assert entries[-2]["Title"] == "nur-konto"
-assert entries[-1]["UserName"] == "" and urlsplit(entries[-1]["otp"]).path == "/Ohne%20Konto:none"
+assert entries[-3]["Title"] == "nur-konto"
+assert entries[-2]["UserName"] == "" and urlsplit(entries[-2]["otp"]).path == "/Ohne%20Konto:none"
 print("OK: %d Einträge unabhängig entschlüsselt und verglichen" % len(entries))
+
+# Platzhalter aus fremden Namen sind entschärft
+assert (entries[-1]["Title"], entries[-1]["UserName"]) == ("(CMD:/calc.exe/)", "(REF:P@T:Bank)")
 
 # --- KeePass 2.x: Codes allein aus den TimeOtp-Feldern berechnen und mit den Ausgangsdaten vergleichen ---
 def totp(secret, digits, algo, period, now):
@@ -133,6 +137,7 @@ kp = read_db(db + ".keepass2")
 assert len(kp) == len(expected)
 ALGO = {"HMAC-SHA-1": "sha1", "HMAC-SHA-256": "sha256", "HMAC-SHA-512": "sha512"}
 for e, x, a in zip(kp, entries, expected):
+    assert not any(c in v for d in (e, x) for v in d.values() for c in "{}")
     assert "otp" not in e and not any(n.startswith("TimeOtp") for n in x)
     assert (e["Title"], e["UserName"]) == (x["Title"], x["UserName"])
     s = e["TimeOtp-Secret-Base32"]

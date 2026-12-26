@@ -144,6 +144,11 @@ enum KDBXWriter {
             return clean.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
                 .replacingOccurrences(of: ">", with: "&gt;")
         }
+        // Geschweifte Klammern leiten in KeePass und KeePassXC Platzhalter ein ({REF:…}, {CMD:…}). Namen aus dem
+        // QR-Code sind fremde Daten und dürfen keine auslösen.
+        func inert(_ s: String) -> String {
+            s.replacingOccurrences(of: "{", with: "(").replacingOccurrences(of: "}", with: ")")
+        }
         func plain(_ key: String, _ value: String) -> String { "<String><Key>\(key)</Key><Value>\(esc(value))</Value></String>" }
         // Reihenfolge der Aufrufe = Reihenfolge im Dokument, der Schlüsselstrom hängt davon ab.
         func secret(_ key: String, _ value: String) -> String {
@@ -154,7 +159,7 @@ enum KDBXWriter {
         s += "<Group><UUID>\(uuid())</UUID><Name>Google Authenticator</Name><IconID>48</IconID>\(times)<IsExpanded>True</IsExpanded>"
         for a in accounts {
             s += "<Entry><UUID>\(uuid())</UUID><IconID>0</IconID>\(times)"
-            s += plain("Title", a.title) + plain("UserName", a.username) + secret("Password", "") + plain("URL", "") + plain("Notes", "")
+            s += plain("Title", inert(a.title)) + plain("UserName", inert(a.username)) + secret("Password", "") + plain("URL", "") + plain("Notes", "")
             for f in format.fields(for: a) { s += f.isSecret ? secret(f.key, f.value) : plain(f.key, f.value) }
             s += "</Entry>"
         }
@@ -206,4 +211,26 @@ private struct ChaCha20 {
 
 private extension Data {
     mutating func le<T: FixedWidthInteger>(_ value: T) { Swift.withUnsafeBytes(of: value.littleEndian) { append(contentsOf: $0) } }
+}
+
+extension Data {
+    /// Legt eine neue, nur für den Benutzer lesbare Datei an. Vorhandene Dateien werden nie überschrieben.
+    func writeNewFile(to url: URL) throws {
+        let fd = open(url.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
+        guard fd >= 0 else {
+            if errno == EEXIST {
+                throw ImportError("„\(url.lastPathComponent)“ gibt es schon und wurde nicht verändert. Wähle einen anderen Namen, damit keine Datenbank verloren geht.")
+            }
+            throw ImportError(String(cString: strerror(errno)))
+        }
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        do {
+            try handle.write(contentsOf: self)
+            try handle.synchronize()
+            try handle.close()
+        } catch {
+            unlink(url.path)
+            throw error
+        }
+    }
 }

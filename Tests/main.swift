@@ -35,6 +35,46 @@ for (time, digits, code) in [(1_234_567_890, 6, "005924"), (1_111_111_109, 6, "0
 for bad in ["https://example.com", "otpauth-migration://offline", "otpauth-migration://offline?data=CgUK", "otpauth-migration://offline?data=%%%"] {
     precondition((try? MigrationBatch(uri: bad)) == nil, "Ungültige Eingabe akzeptiert: \(bad)")
 }
+// Beschädigte Eingaben dürfen abgelehnt werden, aber nie zum Absturz führen
+var rng = SystemRandomNumberGenerator()
+let valid = args.dropFirst(3).map { Data(base64Encoded: URLComponents(string: $0)!.queryItems![0].value!)! }
+for n in 0..<100_000 {
+    var bytes = [UInt8](valid[n % valid.count])
+    for _ in 0..<Int.random(in: 1...8, using: &rng) { bytes[Int.random(in: 0..<bytes.count, using: &rng)] = .random(in: 0...255, using: &rng) }
+    if n % 3 == 0 { bytes.removeLast(Int.random(in: 0..<bytes.count, using: &rng)) }
+    let data = Data(bytes).base64EncodedString().addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
+    if let batch = try? MigrationBatch(uri: "otpauth-migration://offline?data=" + data) {
+        for a in batch.accounts { _ = a.otpauthURI; if a.unsupportedReason == nil { precondition(a.code(at: Date()).count == a.digits) } }
+    }
+}
+
+// Vorhandene Dateien bleiben unangetastet, neue sind nur für den Benutzer lesbar
+let probe = URL(fileURLWithPath: args[1] + ".probe")
+try? FileManager.default.removeItem(at: probe)
+try Data("alt".utf8).writeNewFile(to: probe)
+precondition((try? Data("neu".utf8).writeNewFile(to: probe)) == nil, "Datei überschrieben")
+let kept = try Data(contentsOf: probe)
+precondition(kept == Data("alt".utf8))
+let mode = try FileManager.default.attributesOfItem(atPath: probe.path)[.posixPermissions] as? Int
+precondition(mode == 0o600)
+
+// Zwischenablage (eigene, nicht die des Benutzers) und automatisches Leeren
+let board = NSPasteboard.withUniqueName()
+let model = Model(pasteboard: board)
+args.dropFirst(3).forEach { model.add($0) }
+precondition(model.isComplete && model.accounts.count == accounts.count)
+model.copySecret(model.accounts[0])
+precondition(board.string(forType: .string) == model.accounts[0].base32Secret)
+NotificationCenter.default.post(name: NSApplication.willTerminateNotification, object: nil)
+precondition(board.string(forType: .string) == nil, "Secret nach dem Beenden noch in der Zwischenablage")
+model.copySecret(model.accounts[0])
+board.clearContents(); board.setString("fremd", forType: .string)
+model.clearCopiedSecret()
+precondition(board.string(forType: .string) == "fremd", "Fremder Inhalt gelöscht")
+precondition(!model.clearIfIdle(now: model.lastActivity + Model.idleLimit - 1) && !model.accounts.isEmpty)
+precondition(model.clearIfIdle(now: model.lastActivity + Model.idleLimit) && model.accounts.isEmpty && model.exportable.isEmpty)
+board.releaseGlobally()
+
 let start = Date()
 for (format, suffix) in [(TargetFormat.keePassXC, ""), (.keePass2, ".keepass2")] {
     try KDBXWriter.database(accounts: accounts.filter { $0.unsupportedReason == nil }, password: args[2], format: format)

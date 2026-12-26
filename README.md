@@ -8,7 +8,7 @@ Die App läuft in der macOS-Sandbox ohne Netzwerkrecht, sie kann also nichts ver
 
 Benötigt macOS 14 oder neuer, Apple Silicon oder Intel (auf Intel bisher nicht getestet).
 
-1. Unter [Releases](https://github.com/pickluxx/google-authenticator-to-keepassxc/releases/latest) die Datei `TOTP-Import-1.1.zip` laden und entpacken.
+1. Unter [Releases](https://github.com/pickluxx/google-authenticator-to-keepassxc/releases/latest) die Datei `TOTP-Import-1.2.zip` laden und entpacken.
 2. `TOTP-Import.app` in den Ordner „Programme“ ziehen und öffnen.
 3. macOS blockiert den ersten Start, weil die App nicht von Apple beglaubigt ist. Die Meldung schließen, **nicht** in den Papierkorb legen.
 4. Systemeinstellungen → Datenschutz & Sicherheit öffnen, nach unten scrollen und bei TOTP-Import auf „Dennoch öffnen“ klicken. Das ist nur einmal nötig.
@@ -20,10 +20,10 @@ Gib nur Apps frei, denen du vertraust. Der Quellcode liegt hier offen, und du ka
 Beide Dateien des Releases in denselben Ordner laden und dort im Terminal ausführen:
 
 ```bash
-shasum -a 256 -c TOTP-Import-1.1.zip.sha256
+shasum -a 256 -c TOTP-Import-1.2.zip.sha256
 ```
 
-Die Prüfsumme zeigt, ob der Download vollständig und unverändert ist. Ausgabe bei Erfolg: `TOTP-Import-1.1.zip: OK`. Hat der Browser die ZIP-Datei automatisch entpackt, fehlt sie für die Prüfung.
+Die Prüfsumme zeigt, ob der Download vollständig angekommen ist. Sie liegt an derselben Stelle wie die App und beweist deshalb nicht, von wem sie stammt. Wer sichergehen will, prüft den Quellcode und [baut die App selbst](#selbst-bauen). Ausgabe bei Erfolg: `TOTP-Import-1.2.zip: OK`. Hat der Browser die ZIP-Datei automatisch entpackt, fehlt sie für die Prüfung.
 
 ## Benutzung
 
@@ -38,6 +38,15 @@ Die Prüfsumme zeigt, ob der Download vollständig und unverändert ist. Ausgabe
 Die Konten liegen danach in der Gruppe „Google Authenticator“. Nur einmal übernehmen, sonst entstehen doppelte Einträge.
 
 **TOTP in einen vorhandenen Eintrag übernehmen:** In TOTP-Import auf das Schlüsselsymbol klicken und das Secret in KeePassXC beim Eintrag unter „TOTP einrichten“ einfügen. Bei 8 Stellen oder SHA256/SHA512 dort auch die Einstellungen anpassen.
+
+## Schutz in der App
+
+- Kopierte Secrets bleiben auf diesem Mac und werden nach 30 Sekunden oder beim Beenden aus der Zwischenablage gelöscht.
+- Nach 5 Minuten ohne Nutzung entfernt die App alle eingelesenen Konten.
+- Vorhandene Dateien überschreibt sie nie.
+- Geschweifte Klammern in Kontonamen werden durch runde ersetzt, damit KeePass sie nicht als Platzhalter ausführt.
+
+Sicherheitslücken bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 
 ## Danach aufräumen
 
